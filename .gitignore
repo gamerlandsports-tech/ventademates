@@ -1,0 +1,7 @@
+node_modules/
+dist/
+server/universo_mate.db
+public/uploads/*
+!public/uploads/.gitkeep
+.vercel/
+.env

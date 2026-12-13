@@ -1,0 +1,16 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320' width='400' height='320'>
+  <defs>
+    <linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#E8EFEA'/>
+      <stop offset='100%' stop-color='#D0DDD4'/>
+    </linearGradient>
+    <radialGradient id='glow' cx='50%' cy='45%' r='45%'>
+      <stop offset='0%' stop-color='#FFFFFF' stop-opacity='0.65'/>
+      <stop offset='100%' stop-color='#FFFFFF' stop-opacity='0'/>
+    </radialGradient>
+  </defs>
+  <rect width='400' height='320' rx='24' fill='url(#bg)'/>
+  <circle cx='200' cy='148' r='115' fill='url(#glow)'/>
+  <g transform='translate(200,145)'><rect x='-32' y='-55' width='64' height='125' rx='10' fill='#3B5943' stroke='#233728' stroke-width='3'/><rect x='-26' y='-72' width='52' height='19' rx='5' fill='#CFD6DA' stroke='#7A858C' stroke-width='2.5'/><path d='M32,-35 L46,-35 L46,35 L32,35' fill='none' stroke='#233728' stroke-width='6' stroke-linecap='round'/><rect x='-18' y='-90' width='36' height='18' rx='4' fill='#233728'/></g>
+  <text x='200' y='288' text-anchor='middle' font-family='Georgia, serif' font-size='14' fill='#2C4532' opacity='0.85' letter-spacing='1'>TERMO TÉRMICO 1L</text>
+</svg>

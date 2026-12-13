@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: #E2DFD3;
+    color: #1F241E;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(58, 95, 65, 0.12) 0%, transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(92, 130, 118, 0.14) 0%, transparent 46%),
+      radial-gradient(circle at 78% 82%, rgba(58, 95, 65, 0.10) 0%, transparent 45%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23274F28' stroke-opacity='0.055' stroke-width='1.1'%3E%3Cpath d='M25 140 C25 100 55 75 85 70 C75 105 55 135 25 140 Z'/%3E%3Cpath d='M25 140 C48 112 65 92 85 70'/%3E%3Cpath d='M120 30 Q145 55 135 90 Q112 68 120 30 Z'/%3E%3Cpath d='M10 45 Q45 38 75 48 T140 46' stroke-dasharray='3 6'/%3E%3Cpath d='M35 165 Q75 158 115 166 T175 162' stroke-dasharray='2 7'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: 'Newsreader', Georgia, serif;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #D8D4C6;
+}
+::-webkit-scrollbar-thumb {
+  background: #A49B89;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8B5E3C;
+}
