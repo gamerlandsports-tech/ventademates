@@ -1,50 +1,79 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bird, Volume2, VolumeX, SlidersHorizontal } from 'lucide-react';
-import { ambientEngine } from '../utils/ambientAudio';
 
 export default function AmbientPlayer() {
   const [enabled, setEnabled] = useState(true);
-  const [volume, setVolume] = useState(0.7);
-  const [waterMix, setWaterMix] = useState(0.7);
+  const [volume, setVolume] = useState(0.65);
+  const [waterMix, setWaterMix] = useState(0.6);
   const [birdsMix, setBirdsMix] = useState(0.85);
-  const [musicMix, setMusicMix] = useState(0.55);
   const [openMix, setOpenMix] = useState(false);
 
+  const creekRef = useRef(null);
+  const birdsRef = useRef(null);
+
   useEffect(() => {
-    let active = true;
-    if (enabled) {
-      ambientEngine.start();
-    }
+    const creek = new Audio('/audio/creek.ogg');
+    const birds = new Audio('/audio/birds.ogg');
+    creek.loop = true;
+    birds.loop = true;
+    creek.volume = volume * waterMix;
+    birds.volume = volume * birdsMix;
+    creekRef.current = creek;
+    birdsRef.current = birds;
+
+    const tryPlay = async () => {
+      try {
+        await Promise.all([creek.play(), birds.play()]);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    tryPlay();
+
     const unlock = async () => {
-      if (!active || !enabled) return;
-      const running = await ambientEngine.resumeIfNeeded();
-      if (running) {
+      if (!enabled) return;
+      const ok = await tryPlay();
+      if (ok) {
         window.removeEventListener('pointerdown', unlock);
         window.removeEventListener('touchstart', unlock);
         window.removeEventListener('click', unlock);
         window.removeEventListener('keydown', unlock);
       }
     };
+
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('touchstart', unlock);
     window.addEventListener('click', unlock);
     window.addEventListener('keydown', unlock);
+
     return () => {
-      active = false;
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('touchstart', unlock);
       window.removeEventListener('click', unlock);
       window.removeEventListener('keydown', unlock);
+      creek.pause();
+      birds.pause();
     };
-  }, [enabled]);
+  }, []);
+
+  useEffect(() => {
+    if (creekRef.current) creekRef.current.volume = enabled ? volume * waterMix : 0;
+    if (birdsRef.current) birdsRef.current.volume = enabled ? volume * birdsMix : 0;
+  }, [enabled, volume, waterMix, birdsMix]);
 
   const togglePlay = async () => {
-    if (enabled) {
-      ambientEngine.stop();
-      setEnabled(false);
+    const next = !enabled;
+    setEnabled(next);
+    if (next) {
+      try {
+        await creekRef.current?.play();
+        await birdsRef.current?.play();
+      } catch {}
     } else {
-      setEnabled(true);
-      await ambientEngine.start();
+      creekRef.current?.pause();
+      birdsRef.current?.pause();
     }
   };
 
@@ -66,7 +95,7 @@ export default function AmbientPlayer() {
       <button
         onClick={() => setOpenMix((v) => !v)}
         className="p-2 rounded-full bg-[#F2EDE2] text-[#1E4620] border border-[#1E4620]/20 hover:bg-[#EAE3D3] cursor-pointer"
-        title="Mezclador de arroyo, pájaros y música"
+        title="Mezclador de arroyo y pájaros"
       >
         <SlidersHorizontal className="w-3.5 h-3.5" />
       </button>
@@ -75,7 +104,7 @@ export default function AmbientPlayer() {
         <div className="absolute right-0 top-11 z-50 w-64 bg-[#FAF7F0] rounded-xl shadow-xl border border-[#1E4620]/20 p-4 text-xs space-y-3">
           <div className="flex items-center justify-between border-b border-[#1E4620]/10 pb-2">
             <span className="font-semibold text-[#1E4620] flex items-center gap-1.5">
-              <Bird className="w-3.5 h-3.5" /> Ambiente Natural
+              <Bird className="w-3.5 h-3.5" /> Sonido Real del Bosque
             </span>
             <button onClick={() => setOpenMix(false)} className="text-stone-400 hover:text-stone-700 cursor-pointer">
               ✕
@@ -92,17 +121,13 @@ export default function AmbientPlayer() {
               max="1"
               step="0.05"
               value={volume}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setVolume(v);
-                ambientEngine.setVolume(v);
-              }}
+              onChange={(e) => setVolume(Number(e.target.value))}
               className="w-full accent-[#1E4620]"
             />
           </div>
           <div>
             <div className="flex justify-between mb-1 text-stone-700">
-              <span>💧 Arroyo Suave</span>
+              <span>💧 Arroyo de Agua</span>
               <span>{Math.round(waterMix * 100)}%</span>
             </div>
             <input
@@ -111,17 +136,13 @@ export default function AmbientPlayer() {
               max="1"
               step="0.05"
               value={waterMix}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setWaterMix(v);
-                ambientEngine.setWaterMix(v);
-              }}
+              onChange={(e) => setWaterMix(Number(e.target.value))}
               className="w-full accent-[#1E4620]"
             />
           </div>
           <div>
             <div className="flex justify-between mb-1 text-stone-700">
-              <span>🐦 Cantos de Pájaros</span>
+              <span>🐦 Pájaros del Bosque</span>
               <span>{Math.round(birdsMix * 100)}%</span>
             </div>
             <input
@@ -130,30 +151,7 @@ export default function AmbientPlayer() {
               max="1"
               step="0.05"
               value={birdsMix}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setBirdsMix(v);
-                ambientEngine.setBirdsMix(v);
-              }}
-              className="w-full accent-[#1E4620]"
-            />
-          </div>
-          <div>
-            <div className="flex justify-between mb-1 text-stone-700">
-              <span>🎹 Música Suave</span>
-              <span>{Math.round(musicMix * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={musicMix}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setMusicMix(v);
-                ambientEngine.setMusicMix(v);
-              }}
+              onChange={(e) => setBirdsMix(Number(e.target.value))}
               className="w-full accent-[#1E4620]"
             />
           </div>
