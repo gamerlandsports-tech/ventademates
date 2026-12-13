@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Waves, Bird, Volume2, VolumeX, SlidersHorizontal } from 'lucide-react';
+import { Bird, Volume2, VolumeX, SlidersHorizontal } from 'lucide-react';
 import { ambientEngine } from '../utils/ambientAudio';
 
 export default function AmbientPlayer() {
-  // Arranca activado por defecto
   const [enabled, setEnabled] = useState(true);
-  const [volume, setVolume] = useState(0.45);
-  const [waterMix, setWaterMix] = useState(0.72);
-  const [birdsMix, setBirdsMix] = useState(0.6);
-  const [musicMix, setMusicMix] = useState(0.35);
+  const [volume, setVolume] = useState(0.7);
+  const [waterMix, setWaterMix] = useState(0.7);
+  const [birdsMix, setBirdsMix] = useState(0.85);
+  const [musicMix, setMusicMix] = useState(0.55);
   const [openMix, setOpenMix] = useState(false);
 
   useEffect(() => {
@@ -17,15 +16,24 @@ export default function AmbientPlayer() {
       ambientEngine.start();
     }
     const unlock = async () => {
-      if (active && enabled) {
-        await ambientEngine.resumeIfNeeded();
+      if (!active || !enabled) return;
+      const running = await ambientEngine.resumeIfNeeded();
+      if (running) {
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('touchstart', unlock);
+        window.removeEventListener('click', unlock);
+        window.removeEventListener('keydown', unlock);
       }
     };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('touchstart', unlock);
+    window.addEventListener('click', unlock);
+    window.addEventListener('keydown', unlock);
     return () => {
       active = false;
       window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('click', unlock);
       window.removeEventListener('keydown', unlock);
     };
   }, [enabled]);
@@ -44,22 +52,21 @@ export default function AmbientPlayer() {
     <div className="relative flex items-center gap-1.5">
       <button
         onClick={togglePlay}
-        className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+        className={`p-2 rounded-full border transition-all cursor-pointer ${
           enabled
             ? 'bg-[#1E4620] text-[#FAF7F0] border-[#1E4620]'
             : 'bg-[#F2EDE2] text-[#1E4620] border-[#1E4620]/20 hover:bg-[#EAE3D3]'
         }`}
-        title="Cascada hogareña, agua suave y cantos de pájaros"
+        title={enabled ? 'Silenciar sonido ambiental' : 'Activar sonido ambiental'}
+        aria-label={enabled ? 'Silenciar sonido ambiental' : 'Activar sonido ambiental'}
       >
-        <Waves className={`w-3.5 h-3.5 ${enabled ? 'animate-pulse' : ''}`} />
-        <span className="hidden md:inline">{enabled ? 'Cascada & Pájaros' : 'Audio Pausado'}</span>
-        {enabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 opacity-70" />}
+        {enabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-70" />}
       </button>
 
       <button
         onClick={() => setOpenMix((v) => !v)}
-        className="p-1.5 rounded-full bg-[#F2EDE2] text-[#1E4620] border border-[#1E4620]/20 hover:bg-[#EAE3D3] cursor-pointer"
-        title="Mezclador de cascada, pájaros y música"
+        className="p-2 rounded-full bg-[#F2EDE2] text-[#1E4620] border border-[#1E4620]/20 hover:bg-[#EAE3D3] cursor-pointer"
+        title="Mezclador de arroyo, pájaros y música"
       >
         <SlidersHorizontal className="w-3.5 h-3.5" />
       </button>
@@ -68,7 +75,7 @@ export default function AmbientPlayer() {
         <div className="absolute right-0 top-11 z-50 w-64 bg-[#FAF7F0] rounded-xl shadow-xl border border-[#1E4620]/20 p-4 text-xs space-y-3">
           <div className="flex items-center justify-between border-b border-[#1E4620]/10 pb-2">
             <span className="font-semibold text-[#1E4620] flex items-center gap-1.5">
-              <Bird className="w-3.5 h-3.5" /> Ambiente Cascada & Aves
+              <Bird className="w-3.5 h-3.5" /> Ambiente Natural
             </span>
             <button onClick={() => setOpenMix(false)} className="text-stone-400 hover:text-stone-700 cursor-pointer">
               ✕
@@ -95,7 +102,7 @@ export default function AmbientPlayer() {
           </div>
           <div>
             <div className="flex justify-between mb-1 text-stone-700">
-              <span>💧 Cascada / Agua Suave</span>
+              <span>💧 Arroyo Suave</span>
               <span>{Math.round(waterMix * 100)}%</span>
             </div>
             <input

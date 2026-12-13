@@ -155,7 +155,7 @@ export default function App() {
             </div>
             <div>
               <div className="font-serif-display text-xl sm:text-2xl font-semibold text-[#1E4620] leading-none whitespace-nowrap">
-                Matemania
+                Fans del Mate
               </div>
               <div className="text-[11px] text-[#8B5E3C] font-medium">Quien no quiere un mate aunque tenga?</div>
             </div>
